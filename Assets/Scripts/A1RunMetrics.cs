@@ -48,7 +48,7 @@ public class A1RunMetrics : MonoBehaviour
 
     [Header("Automatischer Versand")]
     [Tooltip("Versionskennung, die mitgeschickt wird. Bei jedem neuen Build hochzaehlen.")]
-    public string version = "v4";
+    public string version = "v5";
     [Tooltip("Aus ist der Versand nur zum Testen im Editor sinnvoll.")]
     public bool sendMetrics = true;
 
@@ -126,6 +126,18 @@ public class A1RunMetrics : MonoBehaviour
             try { if (Input.GetKeyDown(manualKey)) Show(); }
             catch (System.Exception) { manualKey = KeyCode.None; }
         }
+        else
+        {
+            // Einmaliges Freigeben beim Anzeigen genuegt nicht: der
+            // Player-Controller faengt den Zeiger im naechsten Frame
+            // wieder ein. Eine Teilnehmerin kam deshalb nicht aus dem
+            // Spiel heraus und bewertete daraufhin jede Frage mit 1.
+            if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
     }
 
     public void Show()
@@ -157,7 +169,24 @@ public class A1RunMetrics : MonoBehaviour
             "all tasks completed:    " + done + "\n" +
             "hint used:              " + hint + "\n\n" +
             "<b>Please enter this code in the survey:</b>\n" +
-            "<size=200%><b>" + runCode + "</b></size>";
+            "<size=200%><b>" + runCode + "</b></size>\n\n" +
+            // v5 [s2] Eine Teilnehmerin wusste am Ende nicht, wie sie aus
+            // dem Spiel herauskommt - die Maus blieb gefangen. Sie hat
+            // daraufhin jede Frage mit 1 bewertet und im Freitext
+            // geschrieben, dass ihr das Spiel gefallen hat. Eine einzige
+            // ungeloeste Ausstiegsinteraktion hat die ganze Bewertung
+            // nach unten gezogen.
+            "<size=130%><b>Press ESC to leave the game</b></size>";
+
+        // Zusaetzlich die Maus freigeben. Falls der Player-Controller sie
+        // im naechsten Frame wieder einfaengt, steht der Hinweis oben
+        // trotzdem - deshalb beides, nicht nur eines.
+        try
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        catch { }
 
         if (panelText != null) panelText.text = body;
         if (panel != null) panel.SetActive(true);
